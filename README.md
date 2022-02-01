@@ -38,34 +38,35 @@ Run map with path drawing:
 # Tasks
 
 ### 1. Map generation
-Based on the information from the https://github.com/ANYbotics/grid_map repository, script generating 64x64 pixels shape elevation map was written. Subsequently map was saved to rosbag file.
+Based on the information from the ANYbotics (https://github.com/ANYbotics/grid_map) repository, script for generating 64x64 pixels elevation map was created. Subsequently, map was saved to the rosbag file.
 
 <p align="center"> 
 <img src="doc/elevation_map.JPG">
 </p>
 
 ### 2. Drawing a starting and ending point
-The scpipt sbscribes the elevation map from launched rosbag and draws two points on its surface - starting and ending point. Added restrictions cousing, that distance between tossed poinst is greater than 10 pxsels. Next those points are published into topic.
+The script subscribes the elevation map from launched rosbag and draws two points on its surface - start and end point. Implemented restrictions enforces, distance between tossed points, to be greater than 10 pixsels. Next those points are published into the ros topic.
 
 <p align="center"> 
 <img src="doc/elevation_map_points.JPG">
 </p>
 
 ### 3. Path finding
-For path finding RRT* algorythm form OMPL library was used, additionally path was optimized in terms of cost, which is the elevation value on map at a given point. For cost optimization Optimization Objectives https://ompl.kavrakilab.org/optimizationObjectivesTutorial.html module was used. The planner node subsribes map from rosbag and randomly selects points form the topic, then finds and subscribes path into topic.
+For path finding RRT* algorythm form the OMPL library was used. Additionally, path was optimized in terms of cost, calculated using elevation value on the map at a given point. For cost optimization, Optimization Objectives (https://ompl.kavrakilab.org/optimizationObjectivesTutorial.html) module was used.
+The planner node subscribes the elevation map from the rosbag file and randomly selects two points form the topic, then finds and subscribes optimal path into the new topic.
 
 <p align="center"> 
 <img src="doc/elevation_map_path.JPG">
 </p>
 
 ### 4. Map saving
-Node with planner is launched every second and with this frequency new points and fouded path are subscribed.
+Node with the planner is launched every second and with this frequency new points and found path are subscribed.
 
 <p align="center"> 
 <img src="doc/planning.gif">
 </p>
 
-Start and end points are saved as pictutres. Once path is found, it is also saved as an image file.  The brightnes value of pixels belonging to the map ranges from 30 to 255,while pixels belonging to the path have a value of 0. A set of images pairs (images with points and with paths) was used for neural network learning (which mimics RRT* algorythm).
+Start and end point placed on the elevation map are saved as an image. Once the path is found, it is drawn on the map and also saved as an image file. The brightness value of pixels, belonging to the map, ranges from 30 to 255, while pixels belonging to the path have a value of 0. A set of the images pairs (images with points and with paths) was used to learn artificial neural network (which mimics RRT* algorythm).
 
 <p align="center"> 
 <img src="doc/data_point.png" width="256px" height="256px">
@@ -73,14 +74,14 @@ Start and end points are saved as pictutres. Once path is found, it is also save
 </p>
 
 ### 5. Neural network model
-To solve given problem convolution U-net (seen below) was choose. Network model was implemented with help of PyTorch library. Network input is an elevation map image in grayscale with with drawn two points (start and end). Output is an  image of elevation map with drawn path.
+To solve a given problem, convolution U-net (seen below) was chosen. Network model was implemented with help of PyTorch library. Network input is an elevation map image in grayscale with two points (start and end) drawn on its surface. Network outputs elevation map with drawn path.
 
 <p align="center"> 
 <img src="doc/Model_sieci.PNG">
 </p>
 
 ### 6. Neural network training 
-Neural network training was conducted repeatedly, but due to poor computational capacity, only 2 promising models were obtained - first for training with a set containing 1000 samples for 4 epochs, second for 6000 samples set for 8 epochs. As stop condition, the similatity between reference images and output images at 97% level was set.
+Neural network training was conducted repeatedly, but due to a poor computational capacity, only 2 promising models were obtained - first, training with a set of 1000 samples for 4 epochs, second, with 6000 samples set and 8 epochs. As a training stop condition, the pixel-wise similarity between reference and output images at 97% level was set.
 
 <p align="center"> 
 <img src="doc/1000probek_4epoki.png">
@@ -91,7 +92,7 @@ Neural network training was conducted repeatedly, but due to poor computational 
 </p>
 
 For the validation set, the similarity between reference images and output images reached 96% (for 6000 samples and 8 epochs). 
-Beneath network error chart in relation to time and images projection accuracy chart in relation to epochs were presented.
+Beneath, network error and images projection accuracy plots are presented.
 
 <p align="center"> 
 <img src="doc/Loss_figure.png">
@@ -102,7 +103,7 @@ Beneath network error chart in relation to time and images projection accuracy c
 </p>
 
 ### 7. Neural network testing
-For network testing, a separate imagees set was generated. Due to the fact that the network was not copletely learned, additional filters were aplied to the output images to increase the contrast between the background (map) and the path. The similarity of the reference images with the images returned by the network got the level of 94%.
+For the network testing, a separate images set was generated. Additional filters were applied to the output images to increase the contrast between the background (map) and the path. The similarity between reference images and network output images reached 94%.
 
 <p align="center"> 
 <img src="doc/Tesing.png">

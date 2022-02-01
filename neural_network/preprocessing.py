@@ -1,12 +1,13 @@
 import os
+from pathlib import Path
+
 import cv2
+import matplotlib.pyplot as plt
 import numpy as np
 from tqdm import tqdm
-from pathlib import Path
-import matplotlib.pyplot as plt
 
-class Preprocessing():
 
+class Preprocessing:
     trainig_data = []
     cwd = str(Path(__file__).resolve().parent.parent)
     points_dir = cwd + "/images/images1"
@@ -37,12 +38,11 @@ class Preprocessing():
                 #     break
 
             np.save("training_data.npy", self.trainig_data)
+
         except Exception as E:
             print("Exception" + str(E))
 
-
     def classify_pix(self, classes_nr, print_info):
-
         '''
         :param classes_nr: number of classes
         :param print_info: print information about pixel category
@@ -75,30 +75,29 @@ class Preprocessing():
             except Exception as E:
                 print("Exception" + str(E))
 
-            return(classes)
+            return classes
 
         else:
             print("Invalid class number! 256 % numer_of_classes != 0")
 
 
+if __name__ == '__main__':
+    training_data = Preprocessing()
+    print(training_data.points_dir)
+    print(training_data.paths_dir)
+    training_data.make_trainig_data()
+    # classes = training_data.classify_pix(2, print_info=False)
+    # print(classes)
 
+    training_data = np.load("training_data.npy")
+    print("Liczba probek: ", len(training_data))
+    print("Rozmiar: ", training_data.shape)
 
-training_data = Preprocessing()
-print(training_data.points_dir)
-print(training_data.paths_dir)
-training_data.make_trainig_data()
-# classes = training_data.classify_pix(2, print_info=False)
-# print(classes)
+    plt.figure()
+    plt.subplot(121)
+    plt.imshow(training_data[0][0], cmap='gray')
 
-training_data = np.load("training_data.npy")
-print("Liczba probek: ", len(training_data))
-print("Rozmiar: ", training_data.shape)
-
-plt.figure()
-plt.subplot(121)
-plt.imshow(training_data[0][0], cmap='gray')
-
-plt.subplot(122)
-plt.imshow(training_data[0][1], cmap='gray')
-# plt.savefig('nn_output.png')
-show = plt.show()
+    plt.subplot(122)
+    plt.imshow(training_data[0][1], cmap='gray')
+    # plt.savefig('nn_output.png')
+    show = plt.show()

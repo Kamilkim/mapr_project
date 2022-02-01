@@ -1,14 +1,16 @@
+import time
+
+import cv2
+import matplotlib.pyplot as plt
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.optim as optim
-import numpy as np
 from tqdm import tqdm
-import matplotlib.pyplot as plt
-from unet import Unet, Layer
-import time
-import cv2
 
-MODEL_NAME = f"model-{int(time.time())}"  # gives a dynamic model name, to just help with things getting messy over time.
+from unet import Unet
+
+MODEL_NAME = f"model-{int(time.time())}"
 learning_rate = 0.001
 epochs = 4
 validation_percentage = 0.1
@@ -18,6 +20,7 @@ device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 u_net.to(device)
 optimizer = optim.Adam(u_net.parameters(), lr=learning_rate)
 loss_func = nn.MSELoss()
+
 
 def filter_img(img00, img01):
     kernel = np.ones((4, 4), np.uint8)
@@ -36,7 +39,6 @@ def filter_img(img00, img01):
 
 
 def train_net(training_path):
-
     dataset = np.load(training_path)
 
     print(dataset.shape)
@@ -149,11 +151,11 @@ def train_net(training_path):
     # plt.savefig('nn_out.png')
     plt.show()
 
+
 def test_net(dateset_path, unet_path):
     dataset = np.load(dateset_path)
     u_net = torch.load(unet_path)
     u_net.to(device)
-
 
     x = torch.Tensor([i[0] for i in dataset], device=device).view(-1, 64, 64)
     y = torch.Tensor([i[1] for i in dataset], device=device).view(-1, 64, 64)
@@ -235,6 +237,7 @@ def test_net(dateset_path, unet_path):
 
     # plt.savefig('nn_out.png')
     plt.show()
+
 
 if __name__ == "__main__":
     train_net('training_data.npy')

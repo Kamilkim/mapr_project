@@ -1,8 +1,8 @@
 import matplotlib.pyplot as plt
 from matplotlib import style
 
-def create_acc_loss_graph(file_name):
 
+def create_acc_loss_graph(file_name):
     style.use("ggplot")
     contents = open(file_name, "r").read().split("\n")
     model_name = contents[0][0:16]
@@ -38,4 +38,5 @@ def create_acc_loss_graph(file_name):
     plt.show()
 
 
-create_acc_loss_graph("model_6000.log")
+if __name__ == '__main__':
+    create_acc_loss_graph("model_6000.log")

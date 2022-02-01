@@ -1,8 +1,7 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torchsummary import summary
-import torch.optim as optim
+
 
 class Layer(nn.Module):
 
@@ -95,8 +94,7 @@ class Unet(nn.Module):
 
         return output_data
 
-# if __name__ == "__main__":
-    '''
+
+if __name__ == "__main__":
     u_network = Unet()
-    summary(u_network, (1, 64, 64))
-    '''
+    # summary(u_network, (1, 64, 64))
