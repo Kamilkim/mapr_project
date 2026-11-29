@@ -1,3 +1,4 @@
+import argparse
 import os
 from pathlib import Path
 
@@ -14,7 +15,14 @@ class Preprocessing:
     paths_dir = cwd + "/images/images2"
     directories = [points_dir, paths_dir]
 
-    def make_trainig_data(self, img_size=64):
+    def __init__(self, images_dir=None):
+        self.trainig_data = []
+        if images_dir is not None:
+            self.points_dir = os.path.join(images_dir, "images1")
+            self.paths_dir = os.path.join(images_dir, "images2")
+            self.directories = [self.points_dir, self.paths_dir]
+
+    def make_trainig_data(self, img_size=64, output="training_data.npy"):
         self.img_size = img_size
         self.image_nr = 0
 
@@ -37,7 +45,7 @@ class Preprocessing:
                 # if self.image_nr >= 4000:
                 #     break
 
-            np.save("training_data.npy", self.trainig_data)
+            np.save(output, np.array(self.trainig_data))
 
         except Exception as E:
             print("Exception" + str(E))
@@ -82,22 +90,25 @@ class Preprocessing:
 
 
 if __name__ == '__main__':
-    training_data = Preprocessing()
+    parser = argparse.ArgumentParser(description="Pack images<N>/images1 + images2 into a .npy dataset")
+    parser.add_argument("--images", help="folder with images1/ and images2/ (default: ../images)")
+    parser.add_argument("--output", default="training_data.npy")
+    parser.add_argument("--show", action="store_true", help="plot the first sample")
+    args = parser.parse_args()
+
+    training_data = Preprocessing(args.images)
     print(training_data.points_dir)
     print(training_data.paths_dir)
-    training_data.make_trainig_data()
-    # classes = training_data.classify_pix(2, print_info=False)
-    # print(classes)
+    training_data.make_trainig_data(output=args.output)
 
-    training_data = np.load("training_data.npy")
-    print("Liczba probek: ", len(training_data))
-    print("Rozmiar: ", training_data.shape)
+    training_data = np.load(args.output)
+    print("Samples:", len(training_data))
+    print("Shape:", training_data.shape)
 
-    plt.figure()
-    plt.subplot(121)
-    plt.imshow(training_data[0][0], cmap='gray')
-
-    plt.subplot(122)
-    plt.imshow(training_data[0][1], cmap='gray')
-    # plt.savefig('nn_output.png')
-    show = plt.show()
+    if args.show:
+        plt.figure()
+        plt.subplot(121)
+        plt.imshow(training_data[0][0], cmap='gray')
+        plt.subplot(122)
+        plt.imshow(training_data[0][1], cmap='gray')
+        plt.show()

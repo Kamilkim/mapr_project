@@ -50,7 +50,7 @@ public:
             state->as<ob::RealVectorStateSpace::StateType>();
         // Extract the robot's (x,y) position from its state
         double x = state2D->values[0];
-        double y = state2D->values[0];
+        double y = state2D->values[1];
         int col = (x)/(-0.1);
      	int row = (y)/(-0.1);
 

@@ -63,7 +63,8 @@ class Unet(nn.Module):
         self.conv7 = Layer(first_filter_size * 2 ** 3 + first_filter_size * 2 ** 2, first_filter_size * 2 ** 2)
         self.conv8 = Layer(first_filter_size * 2 ** 2 + first_filter_size * 2 ** 1, first_filter_size * 2 ** 1)
         self.conv9 = Layer(first_filter_size * 2 ** 1 + first_filter_size * 2 ** 0, first_filter_size * 2 ** 0)
-        self.conv10 = Layer(first_filter_size * 2 ** 0, output_size, residual=True)
+        # logits
+        self.conv10 = nn.Conv2d(first_filter_size * 2 ** 0, output_size, kernel_size=1)
 
     def forward(self, input_data):
         output_data0 = self.conv1(input_data)
@@ -97,4 +98,5 @@ class Unet(nn.Module):
 
 if __name__ == "__main__":
     u_network = Unet()
-    # summary(u_network, (1, 64, 64))
+    print(f"Parameters: {sum(p.numel() for p in u_network.parameters()):,}")
+    print(u_network(torch.zeros(1, 1, 64, 64)).shape)

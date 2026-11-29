@@ -1,0 +1,6 @@
+# neural network part (Python 3); the ROS nodes use the ROS Melodic system Python
+numpy>=1.21
+opencv-python>=4.5
+torch>=1.13
+matplotlib>=3.5
+tqdm>=4.60

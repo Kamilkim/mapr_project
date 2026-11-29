@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-import math
 
 import numpy as np
 import rospy
@@ -33,16 +32,15 @@ def terrain(elev_map):
     sinusoids = [np.linspace(0.0, rg, len(data_tmp)) for rg in linspace_ranges]
 
     for i in range(len(sinusoids)):
-        for j in range(len(sinusoids[0])):
-            if i in sines_indices:
-                sinusoids[i][i] = math.sin(sinusoids[i][i])
-            else:
-                sinusoids[i][i] = math.cos(sinusoids[i][i])
+        if i in sines_indices:
+            sinusoids[i] = np.sin(sinusoids[i])
+        else:
+            sinusoids[i] = np.cos(sinusoids[i])
 
     if first:
         noise = np.random.normal(0, 2, len(data_tmp))
         data_tmp = np.float32(((data_tmp + noise)/100) + (sinusoids[0] * 2) + (sinusoids[2] * 0.9) -
-                              sinusoids[5] + sinusoids[7] - (sinusoid[6] * 1.2) + (sinusoid[8]/10))
+                              sinusoids[5] + sinusoids[7] - (sinusoids[6] * 1.2) + (sinusoids[8]/10))
         data_tmp2 = np.float32(((data_tmp2 + noise)/100) + (sinusoids[1] * 1.3) + (sinusoids[3]/2) -
                                sinusoids[4] + (sinusoids[7] * 1.4) + (sinusoids[9]/1.2) + (sinusoids[10]/10))
 

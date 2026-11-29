@@ -94,7 +94,7 @@ def callback_path(path):
            posX_n = posY + neigh[1]
            index = offset + posY_n + stride1 * posX_n + 0
 
-           if index <= 4096:
+           if 0 <= index < old_image.size:
               old_image[index] = 0
 
         if posY | posX != 0:
@@ -117,9 +117,9 @@ def callback_path(path):
             posX_e = path_points[koniec][1] + neigh[1]
             index_s = offset + posY_s + stride1 * posX_s + 0
             index_e = offset + posY_e + stride1 * posX_e + 0
-            if index_s <= 4096:
+            if 0 <= index_s < old_image2.size:
                 old_image2[index_s] = 0
-            if index_e <= 4096:
+            if 0 <= index_e < old_image2.size:
                 old_image2[index_e] = 0
 
         img_write1 = old_image2.reshape(rows, cols)
